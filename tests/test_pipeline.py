@@ -3,6 +3,7 @@
 import tempfile
 from pathlib import Path
 import unittest
+from link_fixture import link
 import numpy as np
 from studio import accelerate, acceptance, safe, moves
 
@@ -70,8 +71,9 @@ class Incremental(unittest.TestCase):
             (f / "data").write_bytes(b"test")
             accelerate.commit(f, root / "saved", ["data"])
             self.assertTrue(accelerate.valid(root / "saved", ["data"]))
-            (root / "link").symlink_to(root / "saved", target_is_directory=True)
-            self.assertFalse(accelerate.valid(root / "link", ["data"]))
+            with self.subTest(check="redirect"):
+                link(root / "link", root / "saved", directory=True)
+                self.assertFalse(accelerate.valid(root / "link", ["data"]))
             (root / "saved/data").write_bytes(b"tEst")
             self.assertFalse(accelerate.valid(root / "saved", ["data"]))
 

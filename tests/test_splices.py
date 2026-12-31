@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from link_fixture import link
 from unittest.mock import patch
 
 import numpy as np
@@ -121,7 +122,7 @@ class Dialogue(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "清零"):
                 delivery.check_cuts(f, f, legacy, media)
             p.rename(f / "other")
-            p.symlink_to(f / "other")
+            link(p, f / "other")
             with self.assertRaisesRegex(ValueError, "cut-alerts"):
                 splices.check_report(f)
 

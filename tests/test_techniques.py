@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from link_fixture import link
 
 import numpy as np
 
@@ -99,6 +100,6 @@ class Tools(unittest.TestCase):
             root = Path(d).resolve()
             (root / "scenes").mkdir()
             (root / "outside.py").write_text("raise AssertionError()")
-            (root / "scenes" / "draw.py").symlink_to(root / "outside.py")
+            link(root / "scenes" / "draw.py", root / "outside.py")
             with self.assertRaises(ValueError):
                 extension(root, "draw.py")

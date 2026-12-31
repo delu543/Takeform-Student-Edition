@@ -20,6 +20,7 @@ def allowed(p):
         "studio/fonts.json",
         "studio/instruments.json",
         "START.md",
+        "TESTING.md",
         "portable.lock",
         "windows.lock",
         "takeform.ps1",

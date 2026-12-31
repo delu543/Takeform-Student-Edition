@@ -102,6 +102,7 @@ class FirstRun(unittest.TestCase):
         for p in [
             runtime.ROOT / "README.md",
             runtime.ROOT / "START.md",
+            runtime.ROOT / "TESTING.md",
             *(runtime.ROOT / "skills/takeform").rglob("*.md"),
         ]:
             prose = re.sub(r"`{3}.*?`{3}|`[^`]*`", "", p.read_text(), flags=re.S)

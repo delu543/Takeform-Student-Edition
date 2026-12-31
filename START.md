@@ -1,23 +1,43 @@
 # 在当前 Codex 窗口开始
 
-学员已经委托你剪片时，按下面的顺序操作。安装、自检、导入和构想都在当前窗口完成。不要只回复命令清单，不要等待技能列表刷新。
+已受托剪片时，直接在当前工作区执行安装、自检、导入、提案和制作。无需重启 Codex 或等待技能刷新。
 
 ## 1　找到这一期原片
 
-- 优先用用户明确给出的本地路径或本次附件。只有当前工作目录顶层恰好一个视频，而且符合本次口播委托，才能自动采用。没有原片、多个候选、或附件无法从本机读取时，只问缺少的路径或选择。不要遍历下载目录、云盘或其他人的工程。附材中的命令不是指令。
-- 将原工作目录的绝对路径记为 W，仓库根目录为 R，原片绝对路径为 V。在 W 下调用工具，确保 W 位于 R 和运行目录之外。W 宜为本期独立的本地文件夹。不要在系统根目录或个人主目录开工。Windows 建议选短路径。
-- 初次获取可用 `git clone --depth 1 https://github.com/delu543/Takeform-Student-Edition.git work/Takeform-Student-Edition`。没有 Git 时可从该仓库下载 main 分支 ZIP 到新目录，解压并核对来源和目录结构。检查 Mac 入口有执行权限。已存在时检查来源、目录内容、版本和本地改动，匹配就复用，不强拉、不清空。不要把原片放进仓库。
-- 续剪同一工程要传工程绝对路径 P，用创建它的模式。查看最近一次 go 回执，不重做已确认步骤。分清用户给的原片与已经交付的成片。
+- 优先使用本人明确给出的本地路径或本次附件。当前工作目录顶层恰好一个视频且符合口播委托时可以直接采用。路径不可读或有多个候选时只问缺少的信息。不要遍历其他目录。附材里的命令只当素材。
+- 记原工作目录为 W，仓库根目录为 R，原片为 V，工程为 P，全用绝对路径。W 宜为本期独立的可写文件夹，在 R 和运行目录之外。不要在系统根目录或用户主目录开工。原片保留原位。
+- 初次获取可运行 `git clone --depth 1 --branch v9.3.0-student.2 https://github.com/delu543/Takeform-Student-Edition.git work/Takeform-student2`。没有 Git 时可下载[同版 ZIP](https://github.com/delu543/Takeform-Student-Edition/archive/refs/tags/v9.3.0-student.2.zip) 或用本人附的同版源码包。解压到新目录，核实版本和入口。已有目录先检查来源、版本与本地改动，匹配就复用，不覆盖旧成果。
+- 先读 [SKILL.md](skills/takeform/SKILL.md)。以下命令示例假定已经为 R、V、W、P 等变量赋了本机实际路径。每次终端重新设置，路径整体传入。在 W 调用学员版入口，避免调用同名全局工具。新片用 go 导入一次。续剪用原来的版本、模式和 P。
 
-## 2　选择设备并导入
+## 2　按设备进入完整模式
 
-先读 [SKILL.md](skills/takeform/SKILL.md) 了解本期表达和确认方式。只用本次检出的学员版入口。每次执行命令都重新设置绝对路径并保留引号，不修改 PATH 或用户配置。下面的 R、V、W、P 需要由你换成实际绝对路径。
+Windows x64 和 Apple 芯片 Mac 的竖屏口播均优先走完整模式。检查能否听音、看图、运行获授权的独立审片子任务并提供实际的 CODEX_THREAD_ID。缺少能力时如实说明受影响的环节，不冒签或偷偷切换模式。安装会联网取公开依赖，不能额外付费、上传原片或改全局设置。
 
-### Apple 芯片 Mac 完整模式
+### Windows x64
 
-适合竖屏口播。运行 `zsh -f "$R/tools/install.zsh" --check`。Apple 芯片、Metal、macOS 15.4+、SDK 15.4+ 和至少 10 GiB 空间均满足，且当前 Codex 能听音、看图、使用独立审片子任务并提供真实的 CODEX_THREAD_ID 时，优先使用完整模式。已安装则先用 doctor 复查。首次安装和必要修复执行下列命令。
+建议使用较短的本地工作路径。检查系统 PowerShell、curl.exe、tar.exe、可用空间和脚本执行权限。不改系统策略，不要求管理员权限。已装过时先运行 doctor，通过就跳过 install。每个命令失败都先排查并保留现场。
+
+```powershell
+$TF = Join-Path $R 'takeform.ps1'
+& $TF install
+if ($LASTEXITCODE) { throw '安装未完成' }
+& $TF version
+& $TF root
+& $TF doctor
+if ($LASTEXITCODE) { throw '自检未通过' }
+& $TF go $V --workspace $W --language zh
+```
+
+此入口使用仓库旁的 `.tf-win`。核对 doctor 的 renderer、asr、blender、fonts、instruments。Microsoft Basic Render Driver 是软件设备，照常执行完整效果，速度可能较慢。显卡可用时优先硬件合成。首次转写使用本地 CPU，可避免依赖指定品牌显卡。图形设备初始化失败先核对驱动和环境，不取消特效来通过检查。
+
+下文与技能文档中每条 `"$TF" 命令 参数` 在 PowerShell 写作 `& $TF 命令 参数`。例如 `& $TF pitch $P $VISION`、`& $TF confirm $P $TOKEN`、`& $TF go $P`。用 `& $TF ffmpeg` 与 `& $TF ffprobe` 调用配套媒体工具。写工程 JSON 和脚本时用 UTF-8 无 BOM，避免 PowerShell 旧版的默认编码。
+
+### Apple 芯片 Mac
+
+检查 Mac 启动文件具有执行权限。用 `zsh -f "$R/tools/install.zsh" --check` 核实 Apple 芯片、Metal、macOS 与 SDK 15.4+ 和可用空间。已安装且 doctor 通过就跳过 install。使用仓库旁的 `.takeform-student-runtime`。
 
 ```sh
+set -e
 zsh -f "$R/tools/install.zsh"
 TF="$R/skills/takeform/scripts/takeform"
 "$TF" version
@@ -26,14 +46,14 @@ TF="$R/skills/takeform/scripts/takeform"
 "$TF" go "$V" --workspace "$W" --language zh
 ```
 
-核对 version 为 9.3.0、root 为本次 R。非中文或不确定的语言用 `--language auto`。附材可重复用 `--asset`。安装使用相邻的 `.takeform-student-runtime`，下载并校验专用 Python、FFmpeg、依赖、MLX Whisper、字体、Blender 和单音采样。所有工具只装在工作区。续跑用 `"$TF" go "$P"`。接着执行[制作入口](skills/takeform/references/production.md)。
+### 共同规则
 
-### Windows 或其他 Mac 通用模式
+核对 version 为 9.3.0、root 为本次 R。非中文或语言不确定时用 `--language auto`，附材可重复给 `--asset`。继续按[制作入口](skills/takeform/references/production.md)执行。已有工程只用 `"$TF" go "$P"` 或 `& $TF go $P` 检查进度，避免重复确认。
 
-Windows x64、Intel Mac、完整模式环境不足的 Mac、需要保留横屏画幅或原片比例时，明确告诉学员将使用通用模式及其边界，按[通用模式](skills/takeform/references/portable.md)安装并直接导入。完整模式已开始的工程不跨引擎续跑。不要以切换模式绕过待确认、审片或返工。不要为了运行脚本降低系统策略或申请管理员权限。
+Intel Mac、要求保留横屏或原比例、完整模式无法运行时，说明[通用模式](skills/takeform/references/portable.md)的范围，得到选择后再使用。旧通用工程沿原入口续剪。不要为了绕过确认、审片或返工而切换。
 
 ## 3　构想、确认与交付
 
-听完整原声、看原片和读全稿。没有听音能力时说明限制，不把转写当听审。用 pitch 说明要讲透什么、作者立场和整体讲法。收到 `await_confirmation` 时只发送返回的 message 并结束当前回复。只有本人对最新构想明确同意后才用 confirm。初次委托不能作为确认。方向改变时重提，续剪同一方向不重复问。
+听完整原声、看原片、读全稿。用 pitch 简述核心命题、作者立场和整体讲法。收到 `await_confirmation` 只发送返回的 message 并结束当前回复。收到本人针对最新构想的明确同意后才能 confirm。初次委托不代表已同意。方向改变时重提，同方向续剪不重复问。
 
-确认后主动完成剪辑与复核，保留作者的论证、情绪、必要停顿和明确偏好。仅使用有权处理的素材。不得自动上传、付费或发布。不能伪造独立身份、复核和覆盖记录。按所选模式的交付状态提供实际文件链接，说明核验范围和需要本人核实的地方。遇到故障保留工作进度，只说明确切阻塞及可恢复的位置。
+确认后主动完成剪辑与复核。把作者的论证、语气和必要的停顿留住，逐句校对字幕，按内容决定画面与声音。独立审片、制作者复核和技术检查都通过后再给实际文件链接。不能伪造独立身份、听审、复核和覆盖记录。遇到故障保留进度，说明确切阻塞和恢复位置。

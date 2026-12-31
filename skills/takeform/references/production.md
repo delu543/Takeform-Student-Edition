@@ -1,6 +1,6 @@
 # 从原声到交付
 
-TF 是本 Skill 旁的 scripts/takeform。首次安装见[入口](../../../START.md)。每次终端独立，路径保留引号。新片传原片，续做传工程绝对路径 P。
+Mac 的 TF 为本技能下的 `scripts/takeform`，Windows 用仓库根目录的 `takeform.ps1`。PowerShell 将 `"$TF"` 写作 `& $TF`，其余参数含义相同。首次安装见[入口](../../../START.md)。每次终端独立，路径保留引号。新片传原片，续做传工程绝对路径 P。
 
 ## 确认前
 

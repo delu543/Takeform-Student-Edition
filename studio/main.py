@@ -22,7 +22,6 @@ def doctor():
                         asr="Whisper large-v3-turbo / CTranslate2", metal=False)
         if not shutil.which(blender()):
             raise ValueError("请重跑 takeform.ps1 install，缺少 Blender")
-        safe.detector()
     else:
         import mlx_whisper
         metadata = dict(mlx_model=model().name, metal=True, compiled=libs().name)
@@ -51,6 +50,8 @@ def doctor():
     im = stage.finish()
     if im.shape != (H, W, 3) or im.std() < 1:
         raise ValueError("合成器自检失败")
+    if os.name == "nt":
+        safe.detector()(im)
     path = lettering("影", "sans:730", 210, 540, 700)
     window(stage, path, "f1f1f1")
     if trim(path, .5)[1] is None or (stage.finish() == im).all():
