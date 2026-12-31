@@ -67,7 +67,13 @@ def example(w):
 
 
 def test(base):
-    from portable_edit import dispatch
+    from portable_edit import captions, dispatch
+
+    phrasing = [(0, 0.8, "按一下，"), (1.1, 2, "看这里。"), (2.3, 3, "下一行。")]
+    require(
+        [x[2] for x in captions(phrasing, 3.2, 720, 1280)] == [x[2] for x in phrasing],
+        "subtitles merged across a sentence break",
+    )
 
     with tempfile.TemporaryDirectory(prefix="Takeform test ") as tmp:
         w = Path(tmp).resolve()
@@ -101,6 +107,9 @@ def test(base):
             any(word[0] >= edit["keep"][1][0] for word in edit["words"]),
             "repeated sentence after the gap missing in ASR",
         )
+        # Force a final frame count not aligned to loudnorm's 100 ms processing blocks.
+        n = sum(round(b * 30) - round(a * 30) for a, b in edit["keep"])
+        edit["keep"][-1][1] -= ((n - 1) % 3) / 30
         edit["words"][0][2] = "字幕核验"
         save(state["edit"], edit)
         report = call("render", p)
@@ -110,6 +119,8 @@ def test(base):
         qc = report["qc"]
         require(
             qc["seconds"] < first["seconds"] - 0.4
+            and qc["frames"] % 3 == 1
+            and abs(qc["seconds"] - qc["audio_seconds"]) < 0.023
             and qc["decoded"]
             and qc["subtitles"] > 0
             and not qc["cut_alerts"],

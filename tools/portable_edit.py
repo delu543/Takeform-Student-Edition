@@ -415,8 +415,11 @@ def captions(words, end, width, height):
             a - last > 0.48
             or size(line + word) > units
             or b - first > 4.2
-            or re.search(r"[。！？!?；]$|[.,，、]$", line)
-            and size(line) >= units * 0.48
+            or re.search(r"[。！？!?；.]$", line)
+            or (
+                re.search(r"[,，、]$", line)
+                and (a - last >= 0.15 or size(line) >= min(12, units * 0.48))
+            )
         ):
             cues.append([first, min(a, last + 0.12), line.strip()])
             line = ""
@@ -601,6 +604,9 @@ def encode(base, tmp, video, edit, cuts, cues, fps, frames, size, dest):
             f"[main];[main][2:v]overlay=x=0:y=main_h*{edit['caption_y']:.5f}-overlay_h/2"
             ":eof_action=pass:format=auto"
         )
+    # The loudness filter works in blocks. Bound the post-resample PCM to the exact
+    # number of samples in the video timeline, including fractional tenths of a second.
+    samples = frames * (RATE // fps)
     (tmp / "filter.txt").write_text(graph + ",format=yuv420p[video]", encoding="ascii")
     run_ff(
         *args,
@@ -621,7 +627,8 @@ def encode(base, tmp, video, edit, cuts, cues, fps, frames, size, dest):
         "-crf",
         18,
         "-af",
-        "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
+        f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample={RATE},"
+        f"apad=whole_len={samples},atrim=end_sample={samples},asetpts=N/SR/TB",
         "-ar",
         RATE,
         "-c:a",
@@ -646,8 +653,9 @@ def verify(movie, frames, fps):
         abs(report["seconds"] - duration) < 0.04
         and abs(report["offset"]) < 0.05
         and report["audio_seconds"]
-        and abs(report["audio_seconds"] - duration) < 0.05,
-        "输出声画长度不符，检查原片时基和选段",
+        and abs(report["audio_seconds"] - duration) < 0.023,
+        f"输出声画长度不符。目标 {duration:.4f}s，视频 {report['seconds']:.4f}s，"
+        f"音频 {report['audio_seconds']}s，起点差 {report['offset']:.4f}s",
     )
     run_ff("-i", movie, "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-")
     return report
@@ -686,7 +694,14 @@ def review(base, p, d, state, args):
     stamp = digest(edit)
     record = p / f"latest-{state['token']}.json"
     data = load(record) if record.is_file() else None
-    if not data or data["plan"] != stamp:
+    engine = digest(Path(__file__))
+    refresh = (
+        args.command == "render"
+        and data
+        and data["stage"] == "review"
+        and data.get("engine") != engine
+    )
+    if not data or data["plan"] != stamp or refresh:
         if args.command == "render":
             made = render(base, p, d, load(edit))
             if made["stage"] == "fix_cuts":
@@ -695,7 +710,7 @@ def review(base, p, d, state, args):
                 digest(edit) == stamp and digest(d["source"]) == d["source_sha"],
                 "渲染期间原件或计划变化，保留已有候选，请复核",
             )
-            data = dict(**made, plan=stamp)
+            data = dict(**made, plan=stamp, engine=engine)
             save(record, data)
         else:
             require(args.command != "finish", "请先对当前剪辑计划执行 render 并复核")
