@@ -1,0 +1,50 @@
+{
+  "revision": "214da10a99e5a6d390cb7465c4bd217f4d3f41ce",
+  "families": {
+    "sans": {
+      "path": "notosanssc/NotoSansSC[wght].ttf",
+      "font": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+      "license": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+    },
+    "serif": {
+      "path": "notoserifsc/NotoSerifSC[wght].ttf",
+      "font": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+      "license": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+    },
+    "display": {
+      "path": "zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+      "font": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+      "license": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d"
+    },
+    "brush": {
+      "path": "mashanzheng/MaShanZheng-Regular.ttf",
+      "font": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "license": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
+    },
+    "round": {
+      "path": "zcoolkuaile/ZCOOLKuaiLe-Regular.ttf",
+      "font": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
+      "license": "538078469839b4a2e7ad22bef4ebe41681a4e53749bb2a072144024f1d6d703d"
+    },
+    "grotesk": {
+      "path": "spacegrotesk/SpaceGrotesk[wght].ttf",
+      "font": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+      "license": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72"
+    },
+    "book": {
+      "path": "bodonimoda/BodoniModa[opsz,wght].ttf",
+      "font": "550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf",
+      "license": "931dfe2e0cd3c9443295f5c1d754b8a8403bf060df50c1d5900267ade83d0046"
+    },
+    "figure": {
+      "path": "barlowcondensed/BarlowCondensed-SemiBold.ttf",
+      "font": "7b619d14bc2327509a9ef32b0890f709626f7ecc9ff61191c2a4314c5499d2d9",
+      "license": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+    },
+    "mono": {
+      "path": "ibmplexmono/IBMPlexMono-Medium.ttf",
+      "font": "a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755",
+      "license": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    }
+  }
+}

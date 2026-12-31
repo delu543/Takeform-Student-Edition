@@ -1,0 +1,6 @@
+interface:
+  display_name: "Takeform 学员版本 · 9.3"
+  short_description: "完整论证决定片长，为每期独立设计声画，逐段对照留删，独立审片与全片终审后交付"
+  default_prompt: "用 $takeform-student 帮我剪成片。先听完整原声，简短聊聊这条片子要讲透什么、我的立场和整体讲法。等我点头再剪，保留完整的论证和情绪推进。"
+policy:
+  allow_implicit_invocation: false

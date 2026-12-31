@@ -1,0 +1,28 @@
+#!/bin/zsh -f
+set -eu
+umask 077
+ROOT=${0:A:h}
+source "$ROOT/tools/runtime.zsh"
+case "${1:-}" in
+  ffmpeg|ffprobe)
+    tool="$TAKEFORM_RUNTIME/bin/$1"
+    if [[ ! -x "$tool" ]]; then
+      echo "缺少 Takeform 自带的 $1，请重跑 tools/install.zsh" >&2
+      exit 127
+    fi
+    shift
+    exec "$tool" "$@"
+    ;;
+esac
+if [[ ! -x "$TAKEFORM_PYTHON" ]]; then
+  echo "请先运行 zsh -f \"$ROOT/tools/install.zsh\"" >&2
+  exit 1
+fi
+if [[ "${1:-}" == self-test ]]; then
+  cd "$ROOT"
+  "$TAKEFORM_PYTHON" -B -m unittest discover -s tests
+  "$TAKEFORM_PYTHON" -B tests/physical.py
+  "$TAKEFORM_PYTHON" -B tests/smoke.py
+  exec "$TAKEFORM_PYTHON" -B tools/check_skill.py
+fi
+exec "$TAKEFORM_PYTHON" -I -B "$ROOT/tools/launch.py" "$@"

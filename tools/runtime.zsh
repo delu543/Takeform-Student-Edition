@@ -1,0 +1,9 @@
+# Shared by the bootstrap, the CLI and the clean-room tests.
+# Do not inherit another edition's tools, preferences or model.
+unset TAKEFORM_HOME TAKEFORM_PYTHON TAKEFORM_MODEL TAKEFORM_BLENDER TAKEFORM_FONT TAKEFORM_BOLD
+export TAKEFORM_STUDENT_HOME="${TAKEFORM_STUDENT_HOME:-${ROOT:h}/.takeform-student-runtime}"
+export TAKEFORM_RUNTIME="$TAKEFORM_STUDENT_HOME/runtime/4.1"
+export PATH="$TAKEFORM_RUNTIME/bin:$PATH"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export TAKEFORM_PYTHON="$TAKEFORM_RUNTIME/python/bin/python3.12"
+export TAKEFORM_MODEL="$TAKEFORM_RUNTIME/whisper"

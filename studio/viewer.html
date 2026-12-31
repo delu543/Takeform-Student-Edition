@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%TITLE%% · 看片与剪辑手记</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-padding:28px}body{margin:0;background:#101215;color:#f4f2eb;font:16px/1.76 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button,a,summary{cursor:pointer}button{font:inherit;color:inherit;border:0;background:none;text-align:left}a{color:#ffd095;text-underline-offset:4px;text-decoration-color:#725637}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #fcbd7d;outline-offset:4px}
+main{max-width:1260px;padding:0 52px 74px;margin:auto;display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:clamp(45px,6vw,108px)}aside{position:sticky;top:0;align-self:start;padding-top:26px;display:flex;flex-direction:column;align-items:center}video{display:block;max-height:calc(100vh - 190px);width:auto;max-width:100%;border-radius:10px;aspect-ratio:9/16;box-shadow:0 12px 72px #0008;background:black}
+nav,.links{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px}nav{margin-top:17px;justify-content:center;line-height:1.5;gap:10px}nav button{padding:5px 8px;color:#ffcb94;border-radius:6px;background:#242326;font-size:13px}nav button:hover{background:#51361e}.links a{display:inline-block;margin:2px 0}header{padding:53px 0 34px}small,time,.index{font:500 13px/1.6 'Avenir Next',monospace;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#e7b782}h1,h2{font-family:'Songti SC','STSong',serif;line-height:1.29}h1{font-size:clamp(35px,3.7vw,57px);margin:19px 0 20px;letter-spacing:-.025em}h2{font-size:31px;margin:23px 0 10px}p{color:#d4d2cc;margin:8px 0}article{padding:23px 0 24px;border-top:1px solid #363839;position:relative}article.active:before{content:'';position:absolute;top:34px;left:-19px;width:7px;height:7px;background:#ffc680;border-radius:50%;box-shadow:0 0 12px #ffb66380}
+time{display:block;letter-spacing:.015em;padding:0 0 5px;font-size:14px}time i{font-style:normal;color:#999b9e}.jump{padding:0 32px 0 0;width:100%;position:relative;line-height:1.4}.jump b{font-size:21px;font-weight:600}.jump span{position:absolute;top:12px;right:4px;color:#eabb83;font-size:13px}.jump:hover b,article.active b{color:#ffd098}article p{font-size:15px}.sound{color:#acaeb2;font-size:14px}em{color:#d9b48c;font-style:normal;margin-right:13px}footer{margin-top:35px;padding:18px 0;border-top:1px solid #4b4b4a}details{border-bottom:1px solid #3c3d3f;padding:14px 0}summary{font-size:15px}pre{overflow-wrap:anywhere;white-space:pre-wrap;font:13px/1.75 -apple-system,sans-serif;color:#cecdca;padding:18px;border:1px solid #39383a;border-radius:8px}.links{margin-top:12px}#error{color:#ffc98d;font-size:14px}#error:empty{display:none}.btn{padding:4px 0;font-size:14px;color:#ffc98d}.footnote{font-size:14px;color:#b3b4b4}#copy{border:1px solid #685747;border-radius:8px;padding:7px 16px;margin-top:8px}
+@media(max-width:850px){main{padding:0 23px 45px;display:block;max-width:660px}aside{z-index:4;background:#101215f7;padding:9px 0 14px;border-bottom:1px solid #33363a}video{max-height:min(38vh,390px);border-radius:6px}nav{margin-top:9px;gap:5px}nav button{font-size:12px;padding:6px 5px}header{padding:25px 0 23px}h1{font-size:clamp(21px,7.63vw,35px);text-wrap:balance}.jump b{font-size:19px}html{scroll-padding-top:calc(38vh + 134px)}article.active:before{left:-13px}p{font-size:15px}}
+#inspect{display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.55;gap:13px;margin-top:13px}#inspect button{padding:3px 2px;border-bottom:1px solid #555;color:#d2d6dc}#inspect button[aria-pressed=true]{color:#ffcf95;border-color:#f1bf78}#inspect output{font:500 13px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#aab1bb}.audioOnly{filter:brightness(0);pointer-events:none}#audioMask{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:10px;background:radial-gradient(ellipse at center,#172331,#05080b 71%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#d9d6ce;letter-spacing:.12em;font-size:14px}#audioMask[hidden]{display:none}#audioMask b{font-size:29px;font-weight:400;font-family:'Songti SC',serif}#audioMask button{font-size:13px;color:#ffcb94;text-align:center;padding:8px 15px;border-radius:6px;border:1px solid #735638}#player{position:relative;display:flex;justify-content:center;max-width:100%}@media(max-width:850px){#inspect{gap:10px;font-size:12px;margin-top:5px}#inspect output{font-size:12px}}
+
+#proof{margin:15px 0 0;padding:14px 0 8px;border-top:1px solid #404146}
+#proof summary{color:#efc18c;font-size:14px;letter-spacing:.04em}
+#proof p{font-size:14px;max-width:47em}
+#still{width:100%;position:relative;overflow:hidden;background:#111;border-radius:8px}
+#still img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none}
+#under{clip-path:inset(0 50% 0 0)}
+#cutline{position:absolute;left:50%;height:100%;border-left:1px solid #fff;pointer-events:none}
+#slice{width:100%;margin:14px 0;accent-color:#ffd5a9}
+#proof .ends{display:flex;justify-content:space-between;font-size:14px;color:#ddd2c9;margin:12px 0 6px}
+#proof .ends span:last-child{color:#ffd5a9}
+h1,h2{font-family:-apple-system,"PingFang SC",sans-serif}h1{font-size:clamp(28px,3.2vw,48px);overflow-wrap:anywhere}article{min-height:203px;padding-left:100px}.jump img{width:83px;position:absolute;left:-100px;top:0;border-radius:5px}.active img{outline:1px solid #fb785f;outline-offset:3px}.jump b{overflow-wrap:anywhere}.links a{overflow-wrap:anywhere}summary{color:#ffa581}#still{aspect-ratio:%%RATIO%%}
+@media(max-width:850px){article{padding-left:75px}.jump img{width:61px;left:-75px}#inspect{gap:6px}#inspect button{font-size:11px}.jump b{font-size:18px}}
+/* The overlay shares the exact video rectangle, including on narrow screens. */
+#player{width:min(100%,max(164px,calc((100svh - 292px)*.5625)));aspect-ratio:9/16;isolation:isolate}
+#film{width:100%;height:100%;max-height:none;object-fit:contain}
+#guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#guide[hidden],#fit[hidden]{display:none}
+#phone{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%;padding:4px;background:#1c1f23;border:1px solid #303339;border-radius:11px;margin:12px 0 0}
+#phone button{border-radius:7px;font-size:13px;letter-spacing:.02em;line-height:1.9;color:#ccd0d6;text-align:center;flex:auto;padding:2px 6px;white-space:nowrap}
+#phone button:hover{background:#333840}
+#phone button[aria-pressed=true]{color:#152728;background:#a2ebda;font-weight:600}
+#fit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;line-height:1.5;color:#cdd2d6}
+#screen{font:inherit;color:#f2f3ed;border:1px solid #484c52;border-radius:6px;background:#20242a;padding:3px 5px}
+#fit [data-key]:before{content:'';display:inline-block;width:.65em;height:.65em;border-radius:2px;margin-right:5px;background:#424a58}
+#fit [data-key=ui]:before{background:#efad77}
+#fit [data-key=keep]:before{border:1px solid #8df3db;background:none}
+#spot{font-size:12px;line-height:1.5;display:flex;align-items:center;gap:8px;justify-content:center;margin:4px auto 0;color:#a9b8c4;flex-wrap:wrap}
+#spot button{color:#f6c191;padding:2px 4px}
+#spot[hidden],#spot button[hidden]{display:none}
+#fit.cover [data-key=ui],#fit.cover select{display:none}
+@media(max-width:850px){#player{width:min(100%,21.375svh,222px)}#phone{margin-top:7px}#phone button{font-size:12px;padding:3px 4px}#fit{font-size:11px;margin-top:5px;gap:4px 9px}#inspect{flex-wrap:wrap}html{scroll-padding-top:calc(38vh + 200px)}}
+@media(max-height:650px){aside{position:static}}
+</style></head><body><main><aside><div id="player"><video poster="%%POSTER%%" id="film" src="film.mp4" controls playsinline preload="metadata"></video><svg id="guide" aria-hidden="true" hidden viewBox="0 0 1080 1920">
+<g fill="#070b13" fill-opacity=".88"><rect id="leftCrop"/><rect id="rightCrop"/><rect id="above"/><rect id="below"/></g>
+<g fill="#ff9953" fill-opacity=".27"><rect id="topUI"/><rect id="bottomUI"/><rect id="rail"/></g>
+<rect id="frameLine" fill="none" stroke="#f7faff" stroke-opacity=".85" stroke-width="3" stroke-dasharray="16 12"/>
+<polygon id="safeLine" fill="none" stroke="#87ffdf" stroke-width="5"/>
+</svg><div id="audioMask" hidden><b>只听声音</b><button id="listenToggle">播放</button></div></div><section id="inspect" aria-label="看片模式"><button id="mute" aria-pressed="false">静音看</button><button id="ears" aria-pressed="false">只听声音</button><button id="back" aria-label="上一帧">−1 帧</button><output id="pos">00:00.00</output><button id="step" aria-label="下一帧">+1 帧</button></section><div role="group" id="phone" aria-label="发布安全区模拟"></div>
+<div id="fit" hidden>
+<select aria-label="手机屏幕比例" id="screen"></select>
+<span data-key="crop">裁切</span><span data-key="ui">界面占位</span><span data-key="keep">通用安全区</span>
+</div><div id="spot" hidden><span id="readout" aria-live="polite"></span><button id="nextRisk">定位提示</button></div><nav>%%SEEK%%</nav><p id="error"></p></aside>
+<section><header><small>TAKEFORM　 /　 %%TIME%%　 ·　 %%FPS%% FPS</small>
+<h1>%%TITLE%%</h1>%%STORY%%
+<p class="footnote">点镜头标题从对应时间播放。左右键逐帧，支持静音和只听声音。播放器下方可切换平台和屏幕比例，绿线内保留重要信息，中心对齐画幅，右下给按钮让位。裁切与界面位置为保守模拟，仅用于预览。请将本页与影片保存在同一目录。</p>
+<div class="links"><a href="film.mp4">播放成片</a><a href="captions.srt" download>口播字幕</a><a href="#sources">素材署名</a></div>
+%%PROOF%%</header><div>%%ROWS%%</div>
+<footer id="sources"><small>TAKEFORM　 /　 SOURCES</small><h2>声音与影像</h2>%%LINKS%%
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="credit">%%CREDIT%%</pre><button id="copy" class="btn">复制署名</button>
+</footer></section></main><script>
+const movie=document.querySelector('video'),items=Array.from(document.querySelectorAll('article')),err=document.querySelector('#error');
+const byId=id=>document.getElementById(id),soundMode=byId('ears'),mute=byId('mute'),mask=byId('audioMask'),pos=byId('pos'),toggle=byId('listenToggle');
+const pressed=(btn,state)=>btn.setAttribute('aria-pressed',String(state));
+// Geometry comes from the same source as the frame-by-frame render guard.
+const model=%%GUIDES%%, overlay=byId('guide'), fit=byId('fit'), screenRatio=byId('screen');
+const platform=byId('phone'), checks=%%MOBILE%%, spot=byId('spot');
+const nextRisk=byId('nextRisk'), readout=byId('readout');
+let cursor=0;
+readout.textContent='抽查 '+checks.probes+' 帧 · '+ checks.risks.length+' 处模拟提示';
+nextRisk.hidden=!checks.risks.length;
+nextRisk.onclick=()=>{
+ const [t,reason]=checks.risks[cursor];
+ movie.pause();
+ movie.currentTime=Math.round(t*%%FPS%%)/%%FPS%%+.001;
+ readout.textContent=(cursor+1)+' / '+checks.risks.length+'　'+t.toFixed(2)+'s · '+reason;
+ cursor=(cursor+1)%checks.risks.length;
+ nextRisk.textContent='下一处';
+};
+let preset='原画';
+for(const label of ['原画','通用',...Object.keys(model.ui),'3:4 预览']){
+ const b=document.createElement('button');
+ b.textContent=label;
+ b.onclick=()=>{ears(false);preset=label; guides()};
+ platform.append(b);
+}
+for(const label of Object.keys(model.sides)) screenRatio.add(new Option(label,label));
+function guides(){
+ const {w,h,box:[l,t,r,b],preview}=model;
+ for(const btn of platform.children) pressed(btn,btn.textContent===preset);
+ const off=preset==='原画'||!mask.hidden, cover=preset==='3:4 预览';
+ spot.hidden=fit.hidden=off;
+ if(off){overlay.setAttribute('hidden','');return}
+ overlay.removeAttribute('hidden');
+ fit.classList.toggle('cover',cover);
+ const dx=cover?0:model.sides[screenRatio.value];
+ const [top,right,bottom]=cover?[0,0,0]:model.ui[preset]||
+     [0,1,2].map(i=>Math.max(...Object.values(model.ui).map(m=>m[i])));
+ function rect(id,x,y,width,height){
+   let el=byId(id);
+   for(const [k,v] of Object.entries({x,y,width,height}))el.setAttribute(k,v);
+ }
+ rect('leftCrop',0,0,dx,h); rect('rightCrop',w-dx,0,dx,h);
+ rect('above',0,0,w,cover?preview:0); rect('below',0,h-preview,w,cover?preview:0);
+ rect('topUI',dx,0,w-2*dx,top); rect('bottomUI',dx,h-bottom,w-2*dx,bottom);
+ rect('rail',w-dx-right,model.railTop,right,cover ? 0 : h-model.railTop-bottom);
+ rect('frameLine',dx,cover?preview:0,w-2*dx,cover?h-2*preview:h);
+ byId('safeLine').setAttribute('points',model.outline.map(p=>p.join(',')).join(' '));
+}
+screenRatio.onchange=guides;
+guides();
+function mark(){
+ let i=Math.floor(movie.currentTime*%%FPS%%+.0001),two=n=>String(n).padStart(2,'0');
+ pos.value=two(Math.floor(i/(60*%%FPS%%)))+':'+two(Math.floor(i/%%FPS%%)%60)+'.'+two(Math.floor((i % %%FPS%%)*100/%%FPS%%));
+ toggle.textContent=movie.paused?'播放':'暂停';
+}
+['timeupdate','seeked','play','pause','loadedmetadata'].forEach(evt=>movie.addEventListener(evt,mark));
+function ears(val){
+ if(val){movie.muted=false;pressed(mute,false)}
+ movie.classList.toggle('audioOnly',val);pressed(soundMode,val);mask.hidden=!val;guides();
+}
+soundMode.onclick=()=>ears(mask.hidden);
+toggle.onclick=()=>movie.paused?movie.play():movie.pause();
+mute.onclick=()=>{ears(false);movie.muted=!movie.muted;pressed(mute,movie.muted)};
+movie.addEventListener('volumechange',()=>pressed(mute,movie.muted));
+function move(dir){
+ if(!Number.isFinite(movie.duration))return;
+ movie.pause();ears(false);
+ let frame=Math.floor(movie.currentTime*%%FPS%%+.0001)+dir;
+ movie.currentTime=Math.max(0,Math.min(Math.round(movie.duration*%%FPS%%)-1,frame))/%%FPS%%+.001;
+}
+byId('back').onclick=()=>move(-1);byId('step').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{
+ if(e.target.id==="slice"||e.target===screenRatio||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();move(e.key==='ArrowLeft'?-1:1);
+},true);
+function go(t){movie.currentTime=Number(t);movie.play().catch(()=>{err.textContent='请点播放器里的播放键。'});}
+items.forEach(row=>row.querySelector('button').onclick=()=>go(row.dataset.t));document.querySelectorAll('[data-cue]').forEach(btn=>btn.onclick=()=>go(btn.dataset.cue));
+movie.addEventListener('timeupdate',()=>{let i=items.filter(row=>+row.dataset.t<=movie.currentTime+.005).at(-1);items.forEach(row=>row.classList.toggle('active',i===row));});
+movie.addEventListener('error',()=>{err.textContent='请把影片和本页放在同一文件夹，再用浏览器打开。';});
+document.querySelector('#copy').onclick=async function(){const target=document.querySelector('#credit');try{await navigator.clipboard.writeText(target.textContent);this.textContent='已复制'}catch{let rng=document.createRange();rng.selectNodeContents(target);const s=getSelection();s.removeAllRanges();s.addRange(rng);this.textContent='已选中，请复制'}};
+</script><script>
+if(document.querySelector('#slice')){let slicer=document.querySelector('#slice'),view=document.querySelector('#still')
+function setView(n){
+ document.querySelector('#under').style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ document.querySelector('#cutline').style.left=n+'%'
+}
+slicer.addEventListener('keydown',e=>e.stopPropagation())
+slicer.oninput=()=>setView(Number(slicer.value))
+view.style.touchAction='pan-y'
+function scrubAt(e){let r=view.getBoundingClientRect(); slicer.value=Math.max(0,Math.min(100,(e.clientX-r.left)*100/r.width)); setView(+slicer.value)}
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);scrubAt(e)}
+view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))scrubAt(e)}
+}</script></body></html>

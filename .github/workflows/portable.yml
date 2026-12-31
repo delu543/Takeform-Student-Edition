@@ -1,0 +1,35 @@
+name: Portable edit
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Windows x64 · clean install and synthetic speech edit
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & .\portable.ps1 install
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\portable.ps1 self-test
+          exit $LASTEXITCODE
+      - name: Intel Mac · clean install and synthetic speech edit
+        if: runner.os == 'macOS'
+        run: |
+          ./portable.sh install
+          ./portable.sh self-test

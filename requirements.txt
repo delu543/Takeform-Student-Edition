@@ -1,0 +1,8 @@
+numpy>=2,<3
+scipy>=1.14,<2
+pillow>=11,<13
+opencv-python-headless>=4.10,<6
+mlx-whisper==0.4.3
+pyyaml>=6,<7
+skia-python==144.1
+uharfbuzz==0.57.0
