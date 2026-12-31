@@ -44,10 +44,18 @@ def verify(path, expected):
 
 
 def fetch(url, path, expected):
-    if path.parent.resolve() != path.parent or path.is_symlink():
+    # A parallel font installer can create ancestors while resolve() is walking
+    # a missing directory. Create and inspect each component from the trusted root.
+    relative = path.relative_to(BASE)
+    if ".." in relative.parts or path.is_symlink():
         raise ValueError("请使用没有重定向的运行目录")
+    folder = BASE
+    for part in relative.parts[:-1]:
+        folder = folder / part
+        folder.mkdir(exist_ok=True)
+        if folder.is_symlink() or folder.is_junction() or folder.resolve(strict=True) != folder:
+            raise ValueError(f"目录被重定向，已停止 {part}")
     if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
         curl = (
             Path(os.environ["SystemRoot"]) / "System32/curl.exe"
             if os.name == "nt"

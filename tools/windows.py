@@ -61,7 +61,8 @@ def renderer():
                 for name in bundle.namelist():
                     if not (Path(folder) / name).resolve().is_relative_to(folder):
                         raise ValueError("无效的 Blender 路径")
-                bundle.extractall(folder)
+                # Blender's embedded Python includes deeply nested modules.
+                bundle.extractall("\\\\?\\" + folder)
             (Path(folder) / "blender-4.5.9-windows-x64").rename(dest)
     sp.run([dest / "blender.exe", "--version"], check=True, stdout=sp.DEVNULL)
 
