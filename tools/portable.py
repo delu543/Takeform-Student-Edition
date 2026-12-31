@@ -47,7 +47,7 @@ def fetch(url, path, expected):
     if path.parent.resolve() != path.parent or path.is_symlink():
         raise ValueError("请使用没有重定向的运行目录")
     if not path.exists():
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         curl = (
             Path(os.environ["SystemRoot"]) / "System32/curl.exe"
             if os.name == "nt"
@@ -116,6 +116,13 @@ def doctor():
 def install():
     if not (BASE / "whisper/model.bin").exists() and shutil.disk_usage(BASE).free < 3 << 30:
         raise ValueError("首次安装通用模式请预留 3 GiB，加上原片和成片所需空间")
+    dependencies(LOCK)
+    for args in files():
+        fetch(*args)
+    return doctor()
+
+
+def dependencies(lock):
     pip = [sys.executable, "-I", "-B", "-m", "pip", "--isolated", "--disable-pip-version-check"]
     env = dict(os.environ, PIP_CONFIG_FILE=os.devnull)
     sp.run(
@@ -130,15 +137,12 @@ def install():
             "--timeout",
             "90",
             "-r",
-            LOCK,
+            lock,
         ],
         env=env,
         check=True,
     )
     sp.run([*pip, "check"], env=env, check=True)
-    for args in files():
-        fetch(*args)
-    return doctor()
 
 
 def main():

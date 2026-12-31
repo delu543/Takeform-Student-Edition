@@ -1,7 +1,14 @@
 # Windows x64. All tools live beside the checkout and never touch the registry.
 $ErrorActionPreference = 'Stop'
 $forward = $args
-$base = Join-Path (Split-Path -Parent $PSScriptRoot) '.tf-portable'
+$runtime = '.tf-portable'
+$entry = 'tools\portable.py'
+if ($args[0] -eq 'studio') {
+    $runtime = '.tf-win'
+    $entry = 'tools\windows.py'
+    $forward = @($args | Select-Object -Skip 1)
+}
+$base = Join-Path (Split-Path -Parent $PSScriptRoot) $runtime
 $dir = Join-Path $base 'x86_64-pc-windows-msvc'
 $folder = Join-Path $dir 'python'
 $python = Join-Path $folder 'python.exe'
@@ -13,7 +20,7 @@ foreach ($path in @($base, $dir, $folder, $python)) {
 }
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     if ($forward[0] -ne 'install' -or (Test-Path -LiteralPath $folder)) {
-        throw 'Run portable.ps1 install in a clean workspace first.'
+        throw 'Run the selected launcher with install in a clean workspace first.'
     }
     $temp = Join-Path $dir ([Guid]::NewGuid().ToString('N').Substring(0, 8))
     [void][IO.Directory]::CreateDirectory($temp)
@@ -30,5 +37,5 @@ if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     [IO.File]::Delete($file)
     [IO.Directory]::Delete($temp)
 }
-& $python -I -B -X utf8 (Join-Path $PSScriptRoot 'tools\portable.py') @forward
+& $python -I -B -X utf8 (Join-Path $PSScriptRoot $entry) @forward
 exit $LASTEXITCODE
