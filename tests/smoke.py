@@ -104,6 +104,7 @@ def sanity(root):
         and set(load(second / "sources.json")) == {"host", "a1", "a2"}
     )
     intro = pipeline.run(p, language="zh" if zh else "en")
+    print('PASS / speech and source import', flush=True)
     assert intro["stage"] == "listen"
     assert "audio" not in intro and not (p / "analysis/host/audio").exists()
     assert intro["analysis"]["hops"] > 100 and intro["analysis"]["lufs"] < 0
@@ -346,8 +347,10 @@ def score(bed,c):
     assert blocked["stage"] == "fix_cuts" and blocked["cuts"]["cut_alerts"]
     assert not list((p / "builds").iterdir())
     save(p / "edit.json", plan)
+    print('PASS / pitch, cuts and audiovisual studies. Rendering first master.', flush=True)
     state = pipeline.run(p)
     assert state["stage"] == "review" and state["role"] == "critic"
+    print("PASS / first master and frame audit", flush=True)
     dry = Path(state["build"])
     assert state["files"]["qc.json"] == str(dry / "qc.json")
     assert all(Path(src).is_file() for src in state["files"].values())
@@ -523,6 +526,7 @@ def score(bed,c):
         stale = pipeline.run(p)
         assert stale["stage"] == "fix_music" and stale["music"]["blocked"] == ["tone"]
         assert len(list((p / "builds").iterdir())) == 1
+    print("PASS / revision request. Rendering second master.", flush=True)
     version = Path(pipeline.run(p)["build"])
     times = load(version / "timing.json")
     assert 0 < times["rebuilt"] < times["scenes"]
@@ -609,6 +613,7 @@ def score(bed,c):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run tests without -O")
-    with tempfile.TemporaryDirectory(prefix="TF 学员-") as d:
+    from watch import progress
+    with tempfile.TemporaryDirectory(prefix="TF 学员-") as d, progress(Path(d)):
         with voice("maker"):
             sanity(Path(d).resolve())

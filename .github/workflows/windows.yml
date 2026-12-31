@@ -37,4 +37,6 @@ jobs:
           & $tool ffprobe -version
       - name: Exercise the full edit including Blender, speech and review
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          TF_WATCH_SMOKE: "1"
         run: .\takeform.ps1 self-test
