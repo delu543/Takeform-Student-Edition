@@ -31,7 +31,13 @@ if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne '7e10570ab4d0c7b21560f86ddf8b2214f4192a9ec4428c57b8250adab68755cd') {
         throw 'Python SHA-256 mismatch.'
     }
-    & "$env:SystemRoot\System32\tar.exe" -xzf $file -C $temp
+    # Some inbox tar builds replace non-ASCII command-line paths with '?'.
+    Push-Location -LiteralPath $temp
+    try {
+        & "$env:SystemRoot\System32\tar.exe" -xzf 'python.tgz'
+    } finally {
+        Pop-Location
+    }
     if ($LASTEXITCODE -ne 0) { throw 'Python extraction failed. Try a shorter workspace path.' }
     [IO.Directory]::Move((Join-Path $temp 'python'), $folder)
     [IO.File]::Delete($file)

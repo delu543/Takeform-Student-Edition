@@ -10,12 +10,16 @@ from .runtime import BASE
 
 
 def transcribe(samples, folder, language, cue, intervals):
+    from contextlib import chdir
     from faster_whisper import WhisperModel
 
-    model = WhisperModel(
-        str(folder), device="cpu", compute_type="float32",
-        cpu_threads=min(6, os.cpu_count() or 2), local_files_only=True,
-    )
+    # Before any rendering workers start, let native readers open ASCII names
+    # relative to the verified model folder, even under a Unicode workspace.
+    with chdir(folder):
+        model = WhisperModel(
+            ".", device="cpu", compute_type="float32",
+            cpu_threads=min(6, os.cpu_count() or 2), local_files_only=True,
+        )
     # Decode repeated takes on either side of a long silence separately.
     # Intervals are 10 ms analysis ticks, still relative to the audio origin.
     spans = []
