@@ -131,7 +131,7 @@ def install():
 
 
 def dependencies(lock):
-    pip = [sys.executable, "-I", "-B", "-m", "pip", "--isolated", "--disable-pip-version-check"]
+    pip = [sys.executable, "-I", "-B", "-X", "utf8", "-m", "pip", "--isolated", "--disable-pip-version-check"]
     env = dict(os.environ, PIP_CONFIG_FILE=os.devnull)
     sp.run(
         [
