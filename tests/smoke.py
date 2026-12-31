@@ -609,6 +609,6 @@ def score(bed,c):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run tests without -O")
-    with tempfile.TemporaryDirectory(prefix="takeform-qa-") as d:
+    with tempfile.TemporaryDirectory(prefix="TF 学员-") as d:
         with voice("maker"):
             sanity(Path(d).resolve())

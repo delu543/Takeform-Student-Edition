@@ -195,5 +195,5 @@ def test(root):
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as d:
+    with TemporaryDirectory(prefix="TF 物件-") as d:
         test(Path(d).resolve())

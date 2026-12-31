@@ -41,7 +41,7 @@ def inventory():
             for p, key in ((file, "font"), (rights, "license"))
         ):
             raise ValueError(
-                f"{name} 字体或 OFL 文本未通过校验，请重跑 tools/install.zsh"
+                f"{name} 字体或 OFL 文本未通过校验，请按 START.md 重跑当前平台的安装"
             )
         result[name] = dict(
             file=str(file),

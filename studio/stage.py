@@ -282,7 +282,7 @@ class Stage:
         self.layers.append(Obj(key, iw, ih, img.ctypes.data, (C.c_float * 40)(*vals)))
 
     def vector(self, draw, x=540, y=960, w=W, h=H, *, scale=1, core=False, **pose):
-        """A Skia canvas or inline SVG with Metal perspective, motion and masks."""
+        """A Skia canvas or inline SVG with perspective, motion and masks."""
         from .vector import paint, svg
         dynamic = callable(draw)
         if self.dry:

@@ -1,4 +1,4 @@
-"""Compose a project-specific timeline with Metal and optional episode renderers."""
+"""Compose a project-specific timeline with Metal or WebGPU and optional episode renderers."""
 
 import bisect, math, subprocess as sp
 from functools import lru_cache

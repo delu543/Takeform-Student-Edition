@@ -23,7 +23,16 @@ jobs:
         id: install
         run: .\takeform.ps1 install
       - name: Test compositor, text, audio and visual detectors
-        run: .\takeform.ps1 doctor
+        run: |
+          .\takeform.ps1 doctor
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tool = (Resolve-Path .\takeform.ps1).Path
+          $folder = Join-Path $env:RUNNER_TEMP '学员 工作区'
+          [void][IO.Directory]::CreateDirectory($folder)
+          Set-Location -LiteralPath $folder
+          & $tool go --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $tool ffprobe -version
       - name: Exercise the full edit including Blender, speech and review
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: .\takeform.ps1 self-test
