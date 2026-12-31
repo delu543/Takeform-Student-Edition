@@ -1,4 +1,4 @@
-"""Synthetic macOS integration test. No user content, network requests or shared projects."""
+"""Synthetic desktop integration test. No user content, network requests or shared projects."""
 
 import os, sys, tempfile
 from pathlib import Path
@@ -15,13 +15,24 @@ def sanity(root):
     aiff = root / "prompt.aiff"
     import subprocess
 
-    zh = "Tingting" in subprocess.check_output(["say", "-v", "?"], text=True)
+    zh = os.name != "nt" and "Tingting" in subprocess.check_output(["say", "-v", "?"], text=True)
     line = (
         "做视频，最贵的是哪一步？是拍摄吗？我觉得，最贵的是返工。方向选错了，做得越快，浪费的时间就越多。"
         if zh
         else "What costs the most when you make a film? Is it the camera? I think it's going back and starting over again. The faster you go in the wrong direction, the more time you lose."
     )
-    run("say", *(["-v", "Tingting"] if zh else []), "-r", "202", "-o", aiff, line)
+    if os.name == "nt":
+        aiff = root / "prompt.wav"
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "Add-Type -AssemblyName System.Speech; "
+             "$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+             "$s.Rate=2; $s.SetOutputToWaveFile($env:TF_SPEECH); "
+             "$s.Speak($env:TF_TEXT); $s.Dispose()"],
+            env=dict(os.environ, TF_SPEECH=str(aiff), TF_TEXT=line), check=True,
+        )
+    else:
+        run("say", *(["-v", "Tingting"] if zh else []), "-r", "202", "-o", aiff, line)
     run(
         *ff(
             "-f",
@@ -65,7 +76,8 @@ def sanity(root):
     # Exercise the shipped skill entry point from an unrelated, empty cwd.
     from studio.runtime import ROOT
 
-    cli = ROOT / "skills/takeform/scripts/takeform"
+    cli = ([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "tools/windows.py"]
+           if os.name == "nt" else [ROOT / "skills/takeform/scripts/takeform"])
     env = dict(
         os.environ, TAKEFORM_HOME=str(root / "isolated"), TAKEFORM_PYTHON=sys.executable,
         CODEX_THREAD_ID="isolated-smoke-test-producer",
@@ -76,13 +88,13 @@ def sanity(root):
     for name in ("preferences.json", "calibration.json"):
         (home / name).write_text("retired data, never read")
     opened = subprocess.check_output(
-        [cli, "start", raw, "--prepare-only"], cwd=root, env=env, text=True
+        [*cli, "start", raw, "--prepare-only"], cwd=root, env=env, text=True
     )
     p = Path(opened.strip())
     assert p.parent == root / "work/takeform"
     assert not {"preferences","calibration"} & load(p / "episode.json").keys()
     assert "revisit" not in subprocess.check_output(
-        [cli, "compass", p], cwd=root, env=env, text=True
+        [*cli, "compass", p], cwd=root, env=env, text=True
     )
 
     second = project.new(root, raw, [image, tone])
@@ -107,7 +119,7 @@ def sanity(root):
     vision = "拍片最贵的是什么？从我反复返工的经历，聊聊先辨方向的价值。"
     def call(*args):
         import json
-        return json.loads(subprocess.check_output([cli, *args], cwd=root, env=env, text=True))
+        return json.loads(subprocess.check_output([*cli, *args], cwd=root, env=env, text=True))
     cue = call("sample", p, "--at", "0.54", "--span", "1")
     assert Path(cue["audio"]).stat().st_size < 20000
     assert call("cuts", p)["edges"] == 2
@@ -118,7 +130,7 @@ def sanity(root):
     assert not call("continuity", p, "--details")["joins"]
     assert call("go", p)["token"] == initial["token"]
     for command in ("build", "study", "proof", "anchor"):
-        result = subprocess.run([cli, command, p], cwd=root, env=env, text=True, capture_output=True)
+        result = subprocess.run([*cli, command, p], cwd=root, env=env, text=True, capture_output=True)
         assert result.returncode and "等待本人明确确认" in result.stderr, result.stderr
     assert pipeline.run(p)["stage"] == "await_confirmation"
     for attempt in [lambda: delivery.build(p), lambda: pitch.confirm(second, initial["token"])]:
@@ -307,7 +319,7 @@ def score(bed,c):
     # Neither the CLI nor a direct build may accept an offscreen animated card.
     import json
 
-    cmd = [cli, "check", str(p)]
+    cmd = [*cli, "check", str(p)]
     preparation = json.loads(subprocess.check_output(cmd, cwd=root))
     assert preparation["safe_box"] == list(BOX)
     assert preparation["sequence"]["study"]

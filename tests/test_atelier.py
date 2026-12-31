@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from studio.images import imwrite
 import cv2 as cv
 import numpy as np
 
@@ -71,7 +72,7 @@ class Subjects(unittest.TestCase):
             with self.assertRaises(ValueError):
                 props.dimensions([2, 0])
             cv.rectangle(image, (10, 75), (89, 104), (51, 160, 191, 255), -1)
-            cv.imwrite(str(file), image)
+            imwrite(str(file), image)
             item = dict(path=str(d / "set.mov"), poses=props.index(d, [1, 1], 1))
             props.verify(item)
             s = Stage(0, dry=True)
@@ -81,7 +82,7 @@ class Subjects(unittest.TestCase):
                 props.place(s, item, w=500, y=395, rot=math.pi/2)
             props.place(s, item, w=1400, core=False)
             image[:, 0, 3] = 255
-            cv.imwrite(str(file), image)
+            imwrite(str(file), image)
             with self.assertRaisesRegex(ValueError, "触边"):
                 props.index(d, [1, 1], 1)
             with self.assertRaisesRegex(ValueError, "已变"):

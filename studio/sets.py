@@ -1,11 +1,13 @@
 """Optional physical sets. For other metaphors, author a new scene in this episode."""
 
-import re, shutil, subprocess, uuid
+import os, re, shutil, subprocess, uuid
 from .project import checked, add
 from .runtime import ROOT, BASE, load, save, ff, run, seek, digest, signature
 
 
 def blender():
+    if os.name == "nt":
+        return str(BASE / "runtime/4.1/blender-4.5.9/blender.exe")
     private = BASE / "runtime/4.1/blender-4.5.9/Blender.app/Contents/MacOS/Blender"
     return str(private)
 

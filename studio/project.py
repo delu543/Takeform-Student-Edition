@@ -316,18 +316,19 @@ def analyze(p, k="host", lang="zh", prompt=None):
         ),
     )
     if not (d / "asr.json").exists():
-        import mlx_whisper
-
-        out = mlx_whisper.transcribe(
-            str(wav),
-            path_or_hf_repo=str(model()),
-            language=None if lang == "auto" else lang,
-            word_timestamps=True,
-            condition_on_previous_text=False,
-            initial_prompt=prompt
-            or ("以下为简体中文口播，请保留原话与标点。" if lang == "zh" else None),
-            verbose=None,
-        )
+        import os
+        language = None if lang == "auto" else lang
+        cue = prompt or ("以下为简体中文口播，请保留原话与标点。" if lang == "zh" else None)
+        if os.name == "nt":
+            from .desktop import transcribe
+            out = transcribe(s, model(), language, cue, transitions.reshape(-1, 2))
+        else:
+            import mlx_whisper
+            out = mlx_whisper.transcribe(
+                str(wav), path_or_hf_repo=str(model()), language=language,
+                word_timestamps=True, condition_on_previous_text=False,
+                initial_prompt=cue, verbose=None,
+            )
         if not out["segments"]:
             raise ValueError("未识别到语音。请复听原声并检查语言")
         for u in out["segments"]:

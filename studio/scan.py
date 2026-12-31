@@ -1,7 +1,8 @@
-"""Full-frame AVFoundation audit. Model-facing stills are selected separately."""
+"""Full-frame AVFoundation or FFmpeg audit. Model-facing stills are selected separately."""
 
 import math
 import subprocess
+from .images import imread, imwrite
 import cv2 as cv
 import numpy as np
 from .runtime import libs, load, save, ff
@@ -10,6 +11,16 @@ from .runtime import libs, load, save, ff
 def frames(movie, fps, wanted):
     reader = libs() / "scan"
     native = reader.is_file()
+    if not native:
+        # Check presentation stamps independently of decoder ordering (B frames).
+        from fractions import Fraction
+        from .runtime import probe
+        meta = probe(movie, ["-select_streams", "v:0", "-show_packets",
+                            "-show_entries", "stream=time_base:packet=pts"])
+        base = Fraction(meta["streams"][0]["time_base"])
+        stamps = sorted(int(row["pts"]) for row in meta["packets"])
+        if not stamps or any(pts*base*fps != i for i, pts in enumerate(stamps)):
+            raise ValueError("成片逐帧时钟不连续")
     cmd = (
         [str(reader), str(movie), str(fps), ",".join(map(str, sorted(wanted)))]
         if native
@@ -63,7 +74,7 @@ def frames(movie, fps, wanted):
                 i += 1
         finally:
             proc.stdout.close()
-        if proc.wait():
+        if proc.wait() or (not native and i != len(stamps)):
             raise ValueError("视频解码或逐帧时钟校验失败")
 
 
@@ -123,17 +134,17 @@ def scan(folder, plan, total, warnings, target=None):
         attention.feed(i, y)
         if i in picks:
             stamp = samples_dir / f"{i:09d}.jpg"
-            require(cv.imwrite(str(stamp), acceptance.guides(v), [cv.IMWRITE_JPEG_QUALITY, 95]),
+            require(imwrite(str(stamp), acceptance.guides(v), [cv.IMWRITE_JPEG_QUALITY, 95]),
                     "安全框验收图保存失败")
         if i in probes:
             x, top, r, z = probes[i]
             b = v[top:z, x:r]
-            row = score(cv.imread(str(folder / f"before-{i}.png")), b, i)
+            row = score(imread(str(folder / f"before-{i}.png")), b, i)
             scores.append(row)
             if row[1] < 34 or max(map(abs, row[3])) > 4 or row[2] < 0.8:
                 warnings.append(f"原片对照异常 {i/fps:.2f}s")
             if len(scores) == 1:
-                require(cv.imwrite(str(target / "after.png"), b), "人像对照保存失败")
+                require(imwrite(str(target / "after.png"), b), "人像对照保存失败")
         if i in phone:
             shot = plan["scenes"][phone[i]]
             at = round(i / fps, 4)
@@ -147,7 +158,7 @@ def scan(folder, plan, total, warnings, target=None):
         if i in marks:
             attention.tones[marks[i]] = tone(v)
             require(
-                cv.imwrite(
+                imwrite(
                     str(path / f"scene{marks[i]}.jpg"),
                     cv.resize(v, (270, 480), interpolation=cv.INTER_AREA),
                 ),

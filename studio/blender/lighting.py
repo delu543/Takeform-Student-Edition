@@ -9,13 +9,16 @@ def configure(scene, samples=32, bounces=4):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     device = "CPU"
-    if sys.platform == "darwin":
+    backends = ("METAL",) if sys.platform == "darwin" else ("OPTIX", "CUDA", "HIP", "ONEAPI")
+    for backend in backends:
         try:
-            prefs.compute_device_type = "METAL"
-            for item in prefs.get_devices_for_type("METAL"):
-                item.use = item.type == "METAL"
+            prefs.compute_device_type = backend
+            for item in prefs.get_devices_for_type(backend):
+                item.use = item.type == backend
                 if item.use:
                     device = "GPU"
+            if device == "GPU":
+                break
         except (AttributeError, RuntimeError, TypeError, ValueError):
             device = "CPU"
     if samples < 1:

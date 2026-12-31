@@ -1,4 +1,4 @@
-"""A tiny physical shot through Blender, the alpha codec, Metal and the layout pass."""
+"""A tiny physical shot through Blender, the alpha codec, GPU and the layout pass."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +7,7 @@ import cv2 as cv
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from studio.images import imread, imwrite
 from studio import picture, project, props, safe
 from studio.runtime import ff, load, run
 from studio.sets import build_set
@@ -58,7 +59,7 @@ def objects(p, root, raw, fps):
     from studio.art import plates
     from studio.vector import svg
     mark = root / "mark.png"
-    assert cv.imwrite(str(mark), svg(
+    assert imwrite(str(mark), svg(
         '<svg viewBox="0 0 100 100"><path fill="#bdf" d="M10 80 L40 14 L90 50 Z"/></svg>',
         190, 128))
     project.add(p, "print", mark, "test", "", "test")
@@ -76,7 +77,7 @@ def objects(p, root, raw, fps):
     images = [shade(Path(item["path"]).parent, item["poses"]["mesh"], 3, 0,
                     first["sha"], second["sha"], (0, 0, 180, 160), (180, 320), i/10)
               for i in range(11)]
-    original = cv.imread(str(props.source(item, 0)), cv.IMREAD_UNCHANGED)[:160]
+    original = imread(str(props.source(item, 0)), cv.IMREAD_UNCHANGED)[:160]
     alpha = images[0][:,:,3] > 140
     truth = original[:,:,3] > 140
     assert (truth & alpha).sum() / (truth | alpha).sum() > .95
@@ -84,7 +85,7 @@ def objects(p, root, raw, fps):
                   images[0][truth & alpha,:3]).mean() < 4
     assert all(np.any(a[:,:,3] != b[:,:,3]) for a,b in zip(images, images[1:]))
     # Project a named point halfway between real poses and verify its relation
-    # to the Metal silhouette. Drop a pin in the other cell, even in dry layout.
+    # to the GPU silhouette. Drop a pin in the other cell, even in dry layout.
     track = []
     for i in range(11):
         pair = []
@@ -103,7 +104,7 @@ def objects(p, root, raw, fps):
     assert np.linalg.norm(np.subtract(track[0], track[-1])) > 5
     assert np.max(np.abs(np.diff(track, n=2, axis=0))) < .001
     print("PASS / independently timed pivots and named mesh pins across 11 projected frames")
-    print("PASS / Blender to projected Metal geometry, 11 in-between silhouettes and key alignment")
+    print("PASS / Blender to projected GPU geometry, 11 in-between silhouettes and key alignment")
     assert len(item["poses"]["frames"]) == 3 and item["derived"] == ["print"]
     build_set(*args, **opts)
     assert item == load(p / "sources.json")["objects"]
@@ -134,7 +135,7 @@ def objects(p, root, raw, fps):
     finally:
         source.close()
     preview = plates(p, ["host"], .05, .8, .3)["host"]
-    assert cv.imread(preview["preview"]).shape[:2] == (300, 1350)
+    assert imread(preview["preview"]).shape[:2] == (300, 1350)
     layer["pose"]["x"] = [350, 39, 350]
     assert picture.layout(p, plan, cat, [])["outside"] == 1
     geometry = Path(item["path"]).parent/"geometry.npz"
@@ -145,7 +146,7 @@ def objects(p, root, raw, fps):
         pass
     else:
         raise AssertionError("changed geometry reused")
-    print("PASS / textured solids, projected meshes, three poses, plate crop, live frame + SVG + Metal")
+    print("PASS / textured solids, projected meshes, three poses, plate crop, live frame + SVG + GPU")
 
 
 def test(root):
@@ -189,7 +190,7 @@ def test(root):
     st.p(a, w=1080, h=1920, dyn=True)
     img = st.finish()
     assert img[0, 0, 1] > 120 and img[:, :, 2].max() > 80
-    print("PASS / Cycles AgX, two distinct RGBA frames, cache hit, full-bleed Metal")
+    print("PASS / Cycles AgX, two distinct RGBA frames, cache hit, full-bleed GPU")
     objects(p, root, raw, fps)
 
 

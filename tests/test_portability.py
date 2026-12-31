@@ -24,7 +24,7 @@ class FirstRun(unittest.TestCase):
             / ".cache/huggingface/hub/models--mlx-community--whisper-large-v3-turbo/snapshots/old"
         )
         fake.mkdir(parents=True)
-        for name in ("weights.npz", "config.json"):
+        for name in ("model.bin" if os.name == "nt" else "weights.npz", "config.json"):
             (fake / name).write_bytes(b"placeholder")
         with patch.dict(os.environ, {}, clear=True), patch.object(
             runtime, "BASE", self.root

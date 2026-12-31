@@ -9,6 +9,7 @@ BASE = Path(
     os.environ.get("TAKEFORM_STUDENT_HOME", ROOT.parent / ".takeform-student-runtime")
 ).resolve()
 NATIVE = ROOT / "studio/native"
+WEBGPU = os.name == "nt" or os.environ.get("TAKEFORM_RENDERER") == "webgpu"
 
 
 def digest(path):
@@ -32,6 +33,8 @@ def code_id():
             ROOT / "tools/native.zsh",
             ROOT / "studio/viewer.html",
             ROOT / "requirements.lock",
+            ROOT / "windows.lock",
+            ROOT / "portable.lock",
             ROOT / "studio/fonts.json",
             ROOT / "studio/instruments.json",
         ]
@@ -42,11 +45,15 @@ def libs():
     return (
         BASE
         / "build"
-        / signature([*NATIVE.glob("*.*"), ROOT / "tools/native.zsh"])[:16]
+        / signature([*(p for p in NATIVE.glob("*.*") if p.suffix != ".wgsl"), ROOT / "tools/native.zsh"])[:16]
     )
 
 
 def build_native():
+    if WEBGPU:
+        from .gpu import renderer
+        renderer()
+        return
     sp.run(["/bin/zsh", "-f", ROOT / "tools/native.zsh", libs()], check=True)
 
 
@@ -54,11 +61,10 @@ def model():
     p = Path(
         os.environ.get("TAKEFORM_MODEL", BASE / "runtime/4.1/whisper")
     ).expanduser()
-    if (p / "config.json").is_file() and any(
-        (p / ("weights." + suffix)).is_file() for suffix in ("safetensors", "npz")
-    ):
+    weights = ("model.bin",) if os.name == "nt" else ("weights.safetensors", "weights.npz")
+    if (p / "config.json").is_file() and any((p / name).is_file() for name in weights):
         return p
-    raise ValueError("本地模型不完整。请从仓库运行 zsh -f tools/install.zsh。")
+    raise ValueError("本地模型不完整，请按 START.md 对当前平台重跑安装。")
 
 
 def read(p):

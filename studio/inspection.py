@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from .images import imread, imwrite
 import cv2 as cv
 import numpy as np
 
@@ -78,7 +79,7 @@ def comparisons(dest, echoes):
     for pair in echoes:
         for k in ("other", "scene"):
             i = pair[k]
-            image = cv.imread(str(dest / "review" / f"scene{i}.jpg"))
+            image = imread(str(dest / "review" / f"scene{i}.jpg"))
             if image is None:
                 raise ValueError("缺少构图对照帧")
             tiles.append((rows[i]["at"], image))
@@ -165,7 +166,7 @@ def reel(pack, part):
         for j, frame in enumerate(frames):
             y, x = divmod(j, 8)
             sheet[y*192:(y+1)*192, x*108:(x+1)*108] = frame
-        if not cv.imwrite(str(image), sheet, [cv.IMWRITE_JPEG_QUALITY, 93]):
+        if not imwrite(str(image), sheet, [cv.IMWRITE_JPEG_QUALITY, 93]):
             raise IOError("复看图保存失败")
         result.append(dict(start=start, end=stop, audio=str(sound), frames=str(image)))
     return dict(part=part, parts=len(ranges), view="frames", fps=2, clips=result)

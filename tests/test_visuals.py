@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from studio.images import imwrite
 import cv2 as cv
 import numpy as np
 import skia
@@ -158,7 +159,7 @@ class Visuals(TestCase):
         with TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "review").mkdir()
-            cv.imwrite(
+            imwrite(
                 str(d / "review/scene0.jpg"), np.full((480, 270, 3), 24, np.uint8)
             )
             catalog = dict(plate=dict(kind="image", path="原声停顿测试波形图.png"))

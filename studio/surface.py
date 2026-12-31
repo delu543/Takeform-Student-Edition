@@ -10,7 +10,7 @@ import cv2 as cv
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from .runtime import digest, libs
+from .runtime import digest, libs, WEBGPU
 
 _ids = count(1)
 
@@ -68,12 +68,16 @@ def shade(folder, sha, frames, i, left, right, bounds, size, phase):
         return np.ascontiguousarray(page[y:y+h, x:x+w])
 
     first, last = image(i, left), image(i + 1, right)
-    pixels = np.empty_like(first)
-    error = engine()(serial, vertices.ctypes.data, len(vertices), indices.ctypes.data,
-                     len(indices), pair[0].ctypes.data, pair[1].ctypes.data, pair.shape[1],
-                     first.ctypes.data, last.ctypes.data, w, h, phase, pixels.ctypes.data)
-    if error:
-        raise RuntimeError(f"Metal 几何合成失败 ({error})")
+    if WEBGPU:
+        from .gpu import renderer
+        pixels = renderer().mesh(serial, vertices, indices, pair, first, last, phase)
+    else:
+        pixels = np.empty_like(first)
+        error = engine()(serial, vertices.ctypes.data, len(vertices), indices.ctypes.data,
+                         len(indices), pair[0].ctypes.data, pair[1].ctypes.data, pair.shape[1],
+                         first.ctypes.data, last.ctypes.data, w, h, phase, pixels.ctypes.data)
+        if error:
+            raise RuntimeError(f"Metal 几何合成失败 ({error})")
     # A multisample resolve averages covered colours with transparent black.
     # Restore straight alpha before the stage blends against the live plate.
     return cv.cvtColor(pixels, cv.COLOR_mRGBA2RGBA)

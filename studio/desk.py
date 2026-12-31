@@ -8,6 +8,7 @@ import tempfile
 
 import numpy as np
 
+from .images import imread, imwrite
 from .runtime import digest, ff, load, run, save, seek, write
 
 
@@ -255,11 +256,11 @@ def sheet(files, dest, limit=6):
     ids = np.linspace(0, len(files) - 1, min(limit, len(files))).round().astype(int)
     tiles = []
     for i in ids:
-        src = cv.imread(str(files[i]))
+        src = imread(str(files[i]))
         if src is None:
             raise ValueError("缺少实测画面")
         tiles.append(cv.resize(src, (153, 272), interpolation=cv.INTER_AREA))
-    if not cv.imwrite(str(dest), np.hstack(tiles), [cv.IMWRITE_JPEG_QUALITY, 89]):
+    if not imwrite(str(dest), np.hstack(tiles), [cv.IMWRITE_JPEG_QUALITY, 89]):
         raise IOError("缩略图保存失败")
     return str(dest)
 
@@ -273,11 +274,11 @@ def study(folder, notes):
         n = (len(track) - round(0.22 * rate)) // 2
         row["sound_check"] = relative(track[:n], track[-n:], rate)
     if notes["boards"]:
-        photo = cv.imread(str(folder / notes["boards"][0]))
+        photo = imread(str(folder / notes["boards"][0]))
         h, w = photo.shape[:2]
         ratio = min(1, 900 / w, 540 / h)
         name = folder / "desk.jpg"
-        if not cv.imwrite(
+        if not imwrite(
             str(name),
             cv.resize(photo, None, fx=ratio, fy=ratio, interpolation=cv.INTER_AREA),
         ):

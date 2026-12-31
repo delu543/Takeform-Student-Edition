@@ -1,7 +1,6 @@
 """Provision a workspace-local runtime for the current Codex window. CLT Python 3.9+."""
 
 import argparse
-import fcntl
 import hashlib
 import os
 from pathlib import Path
@@ -196,6 +195,7 @@ def runtime(root):
 
 
 def main():
+    import fcntl
     sys.path.insert(0, str(ROOT / "tools"))
     import visuals
     sys.path.insert(0, str(ROOT))

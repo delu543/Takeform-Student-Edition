@@ -3,6 +3,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from studio.images import imwrite
 import cv2 as cv
 import numpy as np
 from studio import acceptance, brief, intent, spotlight
@@ -89,7 +90,7 @@ class QualityFirst(unittest.TestCase):
                     cv.ellipse(
                         img, (110 + i, 200), (50, 35), i * 7, 0, 360, (57, 116, 198), -1
                     )
-                cv.imwrite(str(p / f"review/scene{i}.jpg"), img)
+                imwrite(str(p / f"review/scene{i}.jpg"), img)
             cat = {
                 f"v{i}": dict(kind="video", url="local-test", sha256=str(i))
                 for i in range(9)

@@ -7,7 +7,7 @@ import sys
 from types import SimpleNamespace
 import bpy
 
-cfg = json.loads(Path(sys.argv[-1]).read_text())
+cfg = json.loads(Path(sys.argv[-1]).read_text(encoding="utf-8"))
 out = Path(sys.argv[-1]).parent
 lighting = runpy.run_path(str(Path(__file__).with_name("lighting.py")))
 bpy.ops.wm.read_factory_settings(use_empty=True)

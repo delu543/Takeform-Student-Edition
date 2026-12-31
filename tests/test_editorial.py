@@ -6,6 +6,7 @@ import re
 from tempfile import TemporaryDirectory
 import unittest
 
+from studio.images import imwrite
 import cv2 as cv
 import numpy as np
 import skia
@@ -63,7 +64,7 @@ class ImagePlane(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             file = Path(tmp) / "synthetic.png"
             raw = np.full((360, 640, 3), (28, 172, 221), np.uint8)
-            self.assertTrue(cv.imwrite(str(file), raw))
+            self.assertTrue(imwrite(str(file), raw))
             cat = dict(site=dict(kind="image", width=640, height=360, sha256="test", path=str(file)))
             row = dict(src="site", cover=[.38, .4], pins={"wall": [.38, .4]},
                        pose=dict(rot=[-.27, .31], x=[311, 605], y=645, z=[1., 1.12]),

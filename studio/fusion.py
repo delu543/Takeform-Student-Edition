@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from .images import imread
 import cv2 as cv
 import numpy as np
 
@@ -22,7 +23,7 @@ def landmarks(stage, pins, uv, clip, plane):
 @lru_cache(6)
 def plate(file, sha):
     """Cache by the same file identity as the validated source catalog."""
-    im = cv.imread(str(file), cv.IMREAD_UNCHANGED)
+    im = imread(str(file), cv.IMREAD_UNCHANGED)
     if im is None or im.dtype != np.uint8:
         raise ValueError("请使用可读取的八位图片，矢量路径用 stage.vector")
     if im.ndim == 2:

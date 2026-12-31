@@ -13,12 +13,24 @@ def doctor():
     for k in ("ffmpeg", "ffprobe"):
         if not shutil.which(k):
             raise ValueError("缺少 " + k)
-    if not all(
-        (libs() / i).exists()
-        for i in ["surface.dylib", "scene.dylib", "motion.dylib", "safe.dylib", "scan"]
-    ):
-        raise ValueError("先运行 takeform compile")
-    import scipy, mlx_whisper, cv2  # noqa: F401 - verify provisioned imports
+    import os
+    import scipy, cv2  # noqa: F401
+    if os.name == "nt":
+        import faster_whisper
+        from .gpu import renderer
+        metadata = dict(renderer=dict(renderer().d.adapter.info),
+                        asr="Whisper large-v3-turbo / CTranslate2", metal=False)
+        if not shutil.which(blender()):
+            raise ValueError("请重跑 takeform.ps1 install，缺少 Blender")
+        safe.detector()
+    else:
+        import mlx_whisper
+        metadata = dict(mlx_model=model().name, metal=True, compiled=libs().name)
+        if not all(
+            (libs() / i).exists()
+            for i in ["surface.dylib", "scene.dylib", "motion.dylib", "safe.dylib", "scan"]
+        ):
+            raise ValueError("先运行 takeform compile")
     from .stage import Stage, words, W, H, font
     from .editorial import lettering, trim, window
     import subprocess
@@ -49,9 +61,8 @@ def doctor():
         editorial="glyph window + path measure",
         instruments=list(instruments(BASE / "runtime/4.1")),
         media=tools,
-        mlx_model=model().name,
-        metal=True,
-        compiled=libs().name,
+        model=model().name,
+        **metadata,
         blender=bool(shutil.which(blender())),
         edition="Takeform 学员版本",
     )

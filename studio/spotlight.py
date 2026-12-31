@@ -1,6 +1,7 @@
 """Contrast encoded scenes with what is being said. A cue is a question, never a veto."""
 
 from concurrent.futures import ThreadPoolExecutor
+from .images import imread
 import cv2 as cv
 import numpy as np
 
@@ -115,7 +116,7 @@ def evidence(f, dest, plan, ranges, seen, passages=()):
         ask(
             key,
             [ticks[i] for i in chosen],
-            [cv.imread(str(dest / "review" / f"scene{i}.jpg")) for i in chosen],
+            [imread(str(dest / "review" / f"scene{i}.jpg")) for i in chosen],
         )
     # Ask what the actual frame adds, including footage without a public URL.
     art_file = dest / "art.json"
@@ -128,7 +129,7 @@ def evidence(f, dest, plan, ranges, seen, passages=()):
         prompts["composition"] = [rows[i] for i in focus]
         for i in focus:
             if ticks[i] not in used:
-                tiles.append((ticks[i]/fps, cv.imread(str(dest / "review" / f"scene{i}.jpg"))))
+                tiles.append((ticks[i]/fps, imread(str(dest / "review" / f"scene{i}.jpg"))))
                 used.add(ticks[i])
     motion = triptych(plan, ranges, used, passages)
     if motion:

@@ -1,7 +1,7 @@
 """Optional techniques and episode-local notes. No cross-project preference reads."""
 
 from contextlib import contextmanager
-import fcntl
+import os
 from .runtime import save, load
 
 AXES = ("story", "attention", "picture", "motion", "sound", "type", "portrait")
@@ -25,9 +25,23 @@ MOVES = {
 @contextmanager
 def locked(file):
     file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with file.open("a") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        yield
+    with file.open("a+b") as f:
+        if os.name == "nt":
+            import msvcrt
+            if not f.tell():
+                f.write(b"\0")
+                f.flush()
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX)
+            yield
 
 
 def compass(mode="mixed"):

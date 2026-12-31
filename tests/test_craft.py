@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from studio.images import imwrite
 import cv2 as cv
 import numpy as np
 from scipy.io import wavfile
@@ -46,7 +47,7 @@ class CraftTest(unittest.TestCase):
             (root / "edit.json").write_text(json.dumps(dict(scenes=scenes)))
             tile = np.random.default_rng(192).integers(0, 240, (242, 126), dtype=np.uint8)
             sheets = np.tile(tile, (5, 8))
-            cv.imwrite(str(root / "review/sheet0000.jpg"), sheets)
+            imwrite(str(root / "review/sheet0000.jpg"), sheets)
             self.assertEqual(craft.picture(root), {"dark_bands": []})
 
     def test_periodic_or_sparse(self):
@@ -76,7 +77,7 @@ class CraftTest(unittest.TestCase):
             grid = np.zeros((242, 1008), dtype=np.uint8)
             grid[40:180, : 3 * 126] = 77
             grid[224:] = 245
-            cv.imwrite(str(p / "review/sheet0000.jpg"), grid)
+            imwrite(str(p / "review/sheet0000.jpg"), grid)
             r = craft.review(p)
             # JPEG padding, timecode and samples beyond the end must not count.
             self.assertEqual(r["dark_bands"], [[0, 1.02]])

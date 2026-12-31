@@ -5,6 +5,7 @@ from hashlib import sha256
 import math
 from pathlib import Path
 
+from .images import imread
 import cv2 as cv
 import numpy as np
 
@@ -24,7 +25,7 @@ def index(folder, grid, count):
     frames, spans = [], [0] * (rows * cols)
     for i in range(count):
         file = folder / f"shot{i:05d}.png"
-        plane = cv.imread(str(file), cv.IMREAD_UNCHANGED)
+        plane = imread(str(file), cv.IMREAD_UNCHANGED)
         if plane is None or plane.ndim != 3 or plane.shape[2] != 4:
             raise ValueError("物件分格需要透明的 PNG 渲染")
         h, w = plane.shape[:2]

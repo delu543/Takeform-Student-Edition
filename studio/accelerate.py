@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import platform
 import shutil
 import subprocess as sp
 import tempfile
@@ -303,7 +304,7 @@ def pictures(p, plan, cat, seq, total, f, root, rows):
         with ThreadPoolExecutor(1) as pool:
             bg = pool.submit(
                 sp.run,
-                [sys.executable, "-I", "-B", "-c", boot, str(ROOT)],
+                [sys.executable, "-I", "-B", "-X", "utf8", "-c", boot, str(ROOT)],
                 input=payload,
                 check=True,
             )
@@ -334,7 +335,7 @@ def pictures(p, plan, cat, seq, total, f, root, rows):
             name = f"before-{i}.png"
             shutil.copyfile(root / k / name, f / name)
             all_faces[i] = box
-        path = str(root / k / "clip.mp4")
+        path = Path(os.path.relpath(root / k / "clip.mp4", f)).as_posix()
         if "\n" in path or "\r" in path:
             raise ValueError("工程路径含换行")
         us = span_us(a, b, fps)
@@ -395,6 +396,10 @@ def produce(p, plan, cat, seq, total, f, *, base=None):
             "picture",
             "props",
             "stage",
+            "surface",
+            "gpu",
+            "desktop",
+            "images",
             "typekit",
             "vector",
             "techniques",
@@ -410,9 +415,10 @@ def produce(p, plan, cat, seq, total, f, *, base=None):
     ]
     env = [
         signature([*files, engine / "fonts.json", engine / "instruments.json",
-                   ROOT / "requirements.lock", *(engine / "native").glob("*.*")]),
+                   ROOT / "requirements.lock", ROOT / "windows.lock", ROOT / "portable.lock",
+                   *(engine / "native").glob("*.*")]),
         sp.check_output(["ffmpeg", "-version"]).decode().splitlines()[0],
-        os.uname().release,
+        platform.platform(),
         [(x, digest(x)) for x in fonts if x],
     ]
     token, rows = keys(plan, cat, seq, env, inputs(p))

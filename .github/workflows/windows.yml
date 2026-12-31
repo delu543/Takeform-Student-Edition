@@ -20,4 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Install isolated workspace tools
+        id: install
         run: .\takeform.ps1 install
+      - name: Test compositor, text, audio and visual detectors
+        run: .\takeform.ps1 doctor
+      - name: Exercise the full edit including Blender, speech and review
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: .\takeform.ps1 self-test

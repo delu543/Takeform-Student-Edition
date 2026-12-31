@@ -3,7 +3,7 @@ from pathlib import Path
 from mathutils import Vector
 from math import sin, cos, pi
 
-config = json.loads(Path(sys.argv[-1]).read_text())
+config = json.loads(Path(sys.argv[-1]).read_text(encoding="utf-8"))
 path = Path(sys.argv[-1]).parent
 b.ops.wm.read_factory_settings(use_empty=True)
 s = b.context.scene
@@ -153,6 +153,10 @@ def txt(st, x, y, z, h, m, th=0.002, r=0, sz=1, be=0.0002, F="bold"):
 
 def display_font(name):
     file = Path("/System/Library/Fonts/Supplemental") / (name + ".ttf")
+    if sys.platform == "win32":
+        import os
+        root = Path(os.environ["TAKEFORM_RUNTIME"]) / "fonts"
+        file = next(root.glob("*/BarlowCondensed-SemiBold.ttf"))
     return b.data.fonts.load(str(file)) if file.is_file() else None
 
 
@@ -294,7 +298,7 @@ def set2():
             0.0004,
             "n",
         )
-    vals = json.loads((path / "wave.json").read_text())
+    vals = json.loads((path / "wave.json").read_text(encoding="utf-8"))
     for i, q in enumerate(vals):
         x = (i - len(vals) / 2) * 0.041
         m = verm if x < 0 else sil

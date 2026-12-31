@@ -7,6 +7,7 @@ import re
 import subprocess
 from urllib.parse import urlsplit, parse_qsl, urlencode
 
+from .images import imread
 import cv2 as cv
 import numpy as np
 
@@ -65,7 +66,7 @@ def sample(path, duration):
         gray = 255 - (255-gray) * (pic[:, :, 3]/255)
         values = [visual(cv.resize(gray, (32, 32), interpolation=cv.INTER_AREA))]
     elif duration <= .1:
-        pic = cv.imread(str(path), cv.IMREAD_REDUCED_GRAYSCALE_2)
+        pic = imread(str(path), cv.IMREAD_REDUCED_GRAYSCALE_2)
         values = [visual(cv.resize(pic, (32, 32), interpolation=cv.INTER_AREA))] if pic is not None else []
     elif duration <= 75:
         rate = min(2, 28/duration)

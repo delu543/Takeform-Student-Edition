@@ -4,6 +4,7 @@ import bisect, math, subprocess as sp
 from functools import lru_cache
 from fractions import Fraction
 import numpy as np
+from .images import imread, imwrite
 import cv2 as cv
 from .runtime import ff, save, write, run, clock, seek
 from . import safe, blocking
@@ -332,7 +333,7 @@ def material(row, stage, host, t, at, end, idx, readers, cat, fps, lens=None):
                         w, h = src["width"], src["height"]
                     readers[idx] = np.broadcast_to(np.uint8(0), (h, w, 3))
                 elif src["kind"] == "image":
-                    m = cv.imread(src["path"], cv.IMREAD_UNCHANGED)
+                    m = imread(src["path"], cv.IMREAD_UNCHANGED)
                     if m is None:
                         raise ValueError("无法加载图片，请转为标准 PNG")
                     if m.ndim == 2:
@@ -724,7 +725,7 @@ def frames(
                 x, y, r, z = samples[i]
                 if not 0 <= x < r <= W or not 0 <= y < z <= H:
                     raise ValueError("无效人像对照范围")
-                if not cv.imwrite(str(folder / f"before-{i}.png"), raw[y:z, x:r]):
+                if not imwrite(str(folder / f"before-{i}.png"), raw[y:z, x:r]):
                     raise IOError("人像比对写入失败")
                 descriptors[str(i)] = [x, y, r, z]
             yield last
@@ -911,6 +912,6 @@ def proof(p, times, *, beats=False):
         frames(p, plan, cat, seq, total, folder, sample=all_frames),
         strict=True,
     ):
-        if frame in wanted and not cv.imwrite(str(folder / f"{frame:08d}.png"), img):
+        if frame in wanted and not imwrite(str(folder / f"{frame:08d}.png"), img):
             raise IOError("试帧保存失败")
     return folder

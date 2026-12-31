@@ -262,6 +262,10 @@ def check_format(stream):
 
 def detector():
     """Read regions, not identities or text, from a 1/2 scale decoded frame."""
+    from .runtime import WEBGPU
+    if WEBGPU:
+        from .desktop import regions
+        return regions()
     import ctypes as C
     import cv2 as cv
     import numpy as np

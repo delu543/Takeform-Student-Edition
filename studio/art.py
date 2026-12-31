@@ -3,6 +3,7 @@
 from collections import Counter
 from pathlib import Path
 import re
+from .images import imread, imwrite
 import cv2 as cv
 import numpy as np
 
@@ -32,7 +33,7 @@ def inspect(plan, catalog, folder):
     duration = 0
     dark = 0
     for i, scene in enumerate(plan["scenes"]):
-        image = cv.imread(str(folder / "review" / f"scene{i}.jpg"))
+        image = imread(str(folder / "review" / f"scene{i}.jpg"))
         if image is None:
             raise ValueError("未找到解码后的镜头缩略图")
         # Remove the lower caption band from the comparison.
@@ -207,9 +208,9 @@ def plates(p, keys, at=None, span=None, anchor=None):
                             file,
                         )
                     )
-                    images.append(cv.imread(str(file)))
+                    images.append(imread(str(file)))
                 target = Path(tmp) / "plate.jpg"
-                if any(v is None for v in images) or not cv.imwrite(
+                if any(v is None for v in images) or not imwrite(
                     str(target), np.hstack(images)
                 ):
                     raise ValueError("素材抽帧失败")

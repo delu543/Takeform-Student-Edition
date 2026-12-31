@@ -3,6 +3,7 @@
 import subprocess
 import math
 from concurrent.futures import ThreadPoolExecutor
+from .images import imread, imwrite
 import cv2 as cv
 import numpy as np
 from .runtime import ff, load, save
@@ -272,7 +273,7 @@ def board(dest, tiles, count, columns=3):
             1,
             cv.LINE_AA,
         )
-    if not cv.imwrite(str(dest), sheet, [cv.IMWRITE_JPEG_QUALITY, 93]):
+    if not imwrite(str(dest), sheet, [cv.IMWRITE_JPEG_QUALITY, 93]):
         raise IOError("复看图保存失败")
 
 
@@ -352,7 +353,7 @@ def build(f, dest, repairs, previous=None, prior=None):
     if previous is None:
         pages = []
         for frame in select(plan, n):
-            image = cv.imread(str(dest / "acceptance" / f"{frame:09d}.jpg"))
+            image = imread(str(dest / "acceptance" / f"{frame:09d}.jpg"))
             if image is None:
                 raise ValueError("缺少成片安全框图")
             pages.append((frame / fps, image))
@@ -389,7 +390,7 @@ def build(f, dest, repairs, previous=None, prior=None):
             for i in samples:
                 path = dest / "acceptance" / f"{i:09d}.jpg"
                 if path.is_file():
-                    img = cv.imread(str(path))
+                    img = imread(str(path))
                     if img is None:
                         raise ValueError("无法读取本次改变的安全框成片")
                     pages.append((i / fps, img))

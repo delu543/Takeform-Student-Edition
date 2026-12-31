@@ -5,44 +5,46 @@ from functools import lru_cache
 import numpy as np
 import cv2 as cv
 from .typekit import font, mask
-from .runtime import NATIVE, libs
+from .runtime import NATIVE, libs, WEBGPU
 from .safe import W, H, projected
 
 cv.setNumThreads(2)
-vt = C.CDLL(str(libs() / "motion.dylib"))
-P = C.c_void_p
-I = C.c_int
-vt.createSession.argtypes = [I, I, I]
-vt.createSession.restype = P
-vt.runMotion.argtypes = [P, P, P, P, C.c_float, I]
-vt.runMotion.restype = I
-vt.retire.argtypes = [P]
-vt.retire.restype = None
+P, I = C.c_void_p, C.c_int
+if WEBGPU:
+    from .desktop import Motion
+else:
+    vt = C.CDLL(str(libs() / "motion.dylib"))
+    vt.createSession.argtypes = [I, I, I]
+    vt.createSession.restype = P
+    vt.runMotion.argtypes = [P, P, P, P, C.c_float, I]
+    vt.runMotion.restype = I
+    vt.retire.argtypes = [P]
+    vt.retire.restype = None
 
 
-class Motion:
-    def __init__(self, w, h):
-        self.w, self.h = w, h
-        self.s = vt.createSession(w, h, 1)
-        if not self.s:
-            raise RuntimeError("VideoToolbox 不支持此尺寸或机型")
+    class Motion:
+        def __init__(self, w, h):
+            self.w, self.h = w, h
+            self.s = vt.createSession(w, h, 1)
+            if not self.s:
+                raise RuntimeError("VideoToolbox 不支持此尺寸或机型")
 
-    def __call__(self, k, p, q, a):
-        v = np.empty_like(p)
-        if not (
-            p.shape == q.shape == (self.h, self.w, 3)
-            and p.flags.c_contiguous
-            and q.flags.c_contiguous
-            and p.dtype == q.dtype == np.uint8
-        ):
-            raise ValueError("expected contiguous BGR uint8 pair")
-        if vt.runMotion(self.s, p.ctypes.data, q.ctypes.data, v.ctypes.data, a, k):
-            raise RuntimeError("VideoToolbox interpolation failed")
-        return v
+        def __call__(self, k, p, q, a):
+            v = np.empty_like(p)
+            if not (
+                p.shape == q.shape == (self.h, self.w, 3)
+                and p.flags.c_contiguous
+                and q.flags.c_contiguous
+                and p.dtype == q.dtype == np.uint8
+            ):
+                raise ValueError("expected contiguous BGR uint8 pair")
+            if vt.runMotion(self.s, p.ctypes.data, q.ctypes.data, v.ctypes.data, a, k):
+                raise RuntimeError("VideoToolbox interpolation failed")
+            return v
 
-    def __del__(self):
-        if self.s:
-            vt.retire(self.s)
+        def __del__(self):
+            if self.s:
+                vt.retire(self.s)
 
 
 def sat(v):
@@ -94,11 +96,12 @@ class Obj(C.Structure):
     ]
 
 
-lib = C.CDLL(str(libs() / "scene.dylib"))
-lib.openStage.argtypes = [C.c_char_p]
-lib.run.argtypes = [I, P, P]
-if lib.openStage(os.fsencode(NATIVE / "stage.metal")):
-    raise RuntimeError("Metal shader unavailable")
+if not WEBGPU:
+    lib = C.CDLL(str(libs() / "scene.dylib"))
+    lib.openStage.argtypes = [C.c_char_p]
+    lib.run.argtypes = [I, P, P]
+    if lib.openStage(os.fsencode(NATIVE / "stage.metal")):
+        raise RuntimeError("Metal shader unavailable")
 
 
 def col(s):
@@ -293,10 +296,12 @@ class Stage:
         self.p(img, x, y, w, h, dyn=dynamic, bleed=not core, **pose)
 
     def finish(self, *, lettering=True):
-        layers = self.layers if lettering else [
-            row for i, (row, texture) in enumerate(zip(self.layers, self.keep, strict=True))
-            if id(texture) not in _type_textures and i not in self.letter_masks
-        ]
+        rows = [(row, texture) for i, (row, texture) in enumerate(zip(self.layers, self.keep, strict=True))
+                if lettering or (id(texture) not in _type_textures and i not in self.letter_masks)]
+        if WEBGPU:
+            from .gpu import renderer
+            return renderer().compose(rows)
+        layers = [row for row, _ in rows]
         b = (Obj * len(layers))(*layers)
         out = np.empty((1920, 1080, 4), np.uint8)
         if lib.run(len(b), C.addressof(b), out.ctypes.data):

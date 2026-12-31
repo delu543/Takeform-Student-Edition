@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 import json
 
+from studio.images import imwrite
 import cv2 as cv
 import numpy as np
 
@@ -98,8 +99,8 @@ class Catalog(unittest.TestCase):
         self.pic = np.zeros((256,288,3), np.uint8)
         cv.ellipse(self.pic,(87,76),(49,60),17,0,360,(230,104,58),-1)
         cv.rectangle(self.pic,(99,122),(258,193),(191,220,245),-1)
-        cv.imwrite(str(self.a), self.pic)
-        cv.imwrite(str(self.b), cv.resize(self.pic, (144,128)))
+        imwrite(str(self.a), self.pic)
+        imwrite(str(self.b), cv.resize(self.pic, (144,128)))
         self.first = project.source(self.a)
         self.second = project.source(self.b)
         self.folder = self.prior/"builds"/"r1"
@@ -187,7 +188,7 @@ class Catalog(unittest.TestCase):
 
     def test_no_cross_episode_file_traversal(self):
         other = self.root/"not-in-episode.jpg"
-        cv.imwrite(str(other), self.pic)
+        imwrite(str(other), self.pic)
         save(self.folder/"sources.json", {"unused":project.source(other)})
         with patch.object(reuse, "sample", return_value=[]) as sample:
             result = reuse.inspect(self.current)

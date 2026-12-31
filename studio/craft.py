@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 
+from .images import imread
 import cv2 as cv
 import numpy as np
 from scipy import signal
@@ -93,7 +94,7 @@ def picture(folder, samples=None):
         else:
             if j % 40 == 0:
                 name = folder / "review" / f"sheet{j//40:04d}.jpg"
-                sheet = cv.imread(str(name), cv.IMREAD_GRAYSCALE)
+                sheet = imread(str(name), cv.IMREAD_GRAYSCALE)
                 if sheet is None or sheet.shape[1] != 1008:
                     raise ValueError("请检查本次构建的半秒图板")
             row, col = divmod(j % 40, 8)
