@@ -141,33 +141,32 @@ def sketch(project, seconds, span, *, folder=None, audition=False):
         mix(plan, cat, seq, work, p)
         meta = {}
         if audition:
-            tracks = {
-                k: wavfile.read(work / (k + ".wav"), mmap=True)
-                for k in ("voice", "mix")
-            }
+            def excerpt(key, a, b):
+                # Copy only the audition span. Returning a view would keep the
+                # temporary WAV mapped and prevent its removal on Windows.
+                rate, data = wavfile.read(work / (key + ".wav"), mmap=True)
+                return rate, data[round(rate*a/fps):round(rate*b/fps)].copy()
             gain = 10 ** (load(work / "master.json")["gain_db"] / 20)
             meta["takes"] = []
             tiles, clean = [], []
         for i, (a, b) in enumerate(spans):
             if audition:
-                audio = []
-                for key, (rate, data) in tracks.items():
-                    chunk = data[round(rate * a / fps) : round(rate * b / fps)]
-                    audio.append(chunk * gain if key == "voice" else chunk)
+                rate, voice = excerpt("voice", a, b)
+                mix_rate, master = excerpt("mix", a, b)
+                if mix_rate != rate:
+                    raise ValueError("试听轨采样率不一致")
                 import numpy as np
 
                 name = f"dry-mix-{i + 1}.wav"
                 gap = np.zeros((round(0.22 * rate), 2), dtype="f")
                 wavfile.write(
-                    out / name, rate, np.vstack((audio[0], gap, audio[1])).astype("f")
+                    out / name, rate, np.vstack((voice * gain, gap, master)).astype("f")
                 )
                 marks = sorted(
                     {min(b - 1, a + round((b - a - 1) * f)) for f in (0.09, 0.5, 0.91)}
                 )
                 import hashlib
 
-                first, last = round(rate * a / fps), round(rate * b / fps)
-                voice = tracks["voice"][1][first:last]
                 meta["takes"].append(
                     dict(
                         at=round((a + b) / 2 / fps, 3),

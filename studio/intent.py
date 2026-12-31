@@ -89,7 +89,7 @@ def alternative(p, key):
 
 def compare(old, new, current):
     """Compare the same performance. Match perceived level by the voice, not by peaks."""
-    import cv2
+    from .images import imread, imwrite
     import numpy as np
     from scipy.io import wavfile
 
@@ -131,11 +131,11 @@ def compare(old, new, current):
     for name in current["boards"]:
         if not name.startswith("study-"):
             continue
-        a, b = cv2.imread(str(read(name))), cv2.imread(str(new / name))
+        a, b = imread(str(read(name))), imread(str(new / name))
         if a is None or b is None or a.shape != b.shape:
             raise ValueError("试镜画面规格不符")
         out = "ab-" + name
-        if not cv2.imwrite(str(new / out), np.hstack((a, b))):
+        if not imwrite(str(new / out), np.hstack((a, b))):
             raise IOError("无法写入试镜对照")
         result.append(out)
     return result
